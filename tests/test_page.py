@@ -35,7 +35,7 @@ logger = setup_logging()
 def get_default_chrome_options():
     options = webdriver.ChromeOptions()
     # 启用无头模式
-    options.add_argument('--headless')
+    options.add_argument('--headless=new')
     options.add_argument("--no-sandbox")
     options.page_load_strategy = 'normal'
     return options
