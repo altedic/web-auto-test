@@ -1,5 +1,5 @@
+import tempfile
 from datetime import datetime
-
 import pytest
 from selenium import webdriver
 from selenium.common import NoSuchElementException, ElementNotInteractableException, TimeoutException
@@ -7,7 +7,6 @@ from selenium.webdriver.common.by import By
 from selenium.webdriver.support.wait import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
 import time
-import sys
 import os
 import logging
 
@@ -34,25 +33,33 @@ logger = setup_logging()
 
 def get_default_chrome_options():
     options = webdriver.ChromeOptions()
-    # 启用无头模式
+    # 核心修复参数
     options.add_argument('--headless=new')
     options.add_argument("--no-sandbox")
+    options.add_argument("--disable-dev-shm-usage")
+    options.add_argument("--disable-gpu")
+    options.add_argument("--remote-allow-origins=*")
+
+    # 可选稳定性参数
+    options.add_argument("--disable-extensions")
+    options.add_argument("--disable-application-cache")
+    options.add_argument("--window-size=1920,1080")
+
     options.page_load_strategy = 'normal'
     return options
 
 
-def get_default_firefox_options():
-    options = webdriver.FirefoxOptions()
-    options.add_argument("--no-sandbox")
-    options.page_load_strategy = 'normal'
-    return options
-
-
-def choose_driver(browser_name):
+def choose_driver(browser_name, user_data_dir=None):
     if browser_name == 'chrome':
-        return webdriver.Chrome(options=get_default_chrome_options())
+        options = get_default_chrome_options()
+        if user_data_dir:
+            options.add_argument(f"--user-data-dir={user_data_dir}")
+        return webdriver.Chrome(options=options)
     elif browser_name == 'firefox':
-        return webdriver.Firefox(options=get_default_firefox_options())
+        options = webdriver.FirefoxOptions()
+        options.add_argument("--no-sandbox")
+        options.page_load_strategy = 'normal'
+        return webdriver.Firefox(options=options)
     else:
         raise ValueError(f"Unknown browser name: {browser_name}")
 
@@ -70,11 +77,22 @@ def wait_for_loading_to_disappear(driver, timeout=20):
 
 @pytest.fixture
 def driver():
-    driver = choose_driver('chrome')
-    yield driver
-    driver.quit()
+    # 为每个测试实例创建唯一的用户数据目录[1,3](@ref)
+    user_data_dir = tempfile.mkdtemp()
+
+    try:
+        driver = choose_driver('chrome', user_data_dir)
+        yield driver
+    finally:
+        # 确保浏览器退出
+        driver.quit()
+
+        # 清理临时目录
+        import shutil
+        shutil.rmtree(user_data_dir, ignore_errors=True)
 
 
+# 你的测试函数保持不变
 def test_page_load_strategy_normal(driver):
     logger.info("正在访问页面...")
     driver.get('https://cloudstudio.net/home')
