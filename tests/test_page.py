@@ -20,6 +20,7 @@ logger = setup_logging()
 
 
 def get_default_chrome_options():
+    """获取默认的Chrome选项，根据需要进行调整"""
     options = webdriver.ChromeOptions()
     # 核心修复参数
     options.add_argument('--headless=new')
@@ -37,6 +38,15 @@ def get_default_chrome_options():
     return options
 
 
+def get_default_firefox_options():
+    """获取默认的Firefox选项，根据需要进行调整"""
+    options = webdriver.FirefoxOptions()
+    options.add_argument("--no-sandbox")
+    options.page_load_strategy = 'normal'
+
+    return options
+
+
 def choose_driver(browser_name, user_data_dir=None):
     if browser_name == 'chrome':
         options = get_default_chrome_options()
@@ -44,9 +54,7 @@ def choose_driver(browser_name, user_data_dir=None):
             options.add_argument(f"--user-data-dir={user_data_dir}")
         return webdriver.Chrome(options=options)
     elif browser_name == 'firefox':
-        options = webdriver.FirefoxOptions()
-        options.add_argument("--no-sandbox")
-        options.page_load_strategy = 'normal'
+        options = get_default_firefox_options()
         return webdriver.Firefox(options=options)
     else:
         raise ValueError(f"Unknown browser name: {browser_name}")
