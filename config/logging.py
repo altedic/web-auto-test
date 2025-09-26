@@ -45,7 +45,7 @@ def setup_logging() -> logging.Logger:
     file_handler = logging.FileHandler(log_file, mode='a', encoding='utf-8')
     file_handler.setLevel(logging.INFO)
     file_formatter = logging.Formatter(
-        "[%(asctime)s] [%(levelname)s] [%(name)s] - %(message)s",
+        "%(asctime)s | %(levelname)s | %(name)s | %(message)s",
         datefmt='%Y-%m-%d %H:%M:%S'
     )
     file_handler.setFormatter(file_formatter)
@@ -54,7 +54,7 @@ def setup_logging() -> logging.Logger:
     console_handler = logging.StreamHandler()
     console_handler.setLevel(logging.INFO)
     console_formatter = logging.Formatter(
-        "[%(asctime)s] [%(levelname)s] - %(message)s",
+        "%(asctime)s | %(levelname)s | %(message)s",
         datefmt='%H:%M:%S'
     )
     console_handler.setFormatter(console_formatter)
