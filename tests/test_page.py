@@ -1,5 +1,7 @@
+import sys
 import tempfile
-from datetime import datetime
+from pathlib import Path
+
 import pytest
 from selenium import webdriver
 from selenium.common import NoSuchElementException, ElementNotInteractableException, TimeoutException
@@ -7,26 +9,13 @@ from selenium.webdriver.common.by import By
 from selenium.webdriver.support.wait import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
 import time
-import os
-import logging
 
 
-# 配置日志
-def setup_logging():
-    log_dir = os.path.join(os.path.dirname(__file__), "../logs")
-    os.makedirs(log_dir, exist_ok=True)
-    log_file = os.path.join(log_dir, f"test_{datetime.now().strftime('%Y%m%d_%H%M%S')}.log")
+# 添加项目根目录到 Python 路径
+root_dir = Path(__file__).resolve().parents[1]  # 向上两级到 cs_test_demo_0924
+sys.path.insert(0, str(root_dir))
 
-    logging.basicConfig(
-        level=logging.INFO,
-        format="%(asctime)s - %(levelname)s - %(message)s",
-        handlers=[
-            logging.FileHandler(log_file),
-            logging.StreamHandler()
-        ]
-    )
-    return logging.getLogger()
-
+from config.logging import setup_logging
 
 logger = setup_logging()
 
