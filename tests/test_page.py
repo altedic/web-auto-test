@@ -10,7 +10,6 @@ from selenium.webdriver.support.wait import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
 import time
 
-
 # 添加项目根目录到 Python 路径
 root_dir = Path(__file__).resolve().parents[1]  # 向上两级到 cs_test_demo_0924
 sys.path.insert(0, str(root_dir))
@@ -66,37 +65,33 @@ def wait_for_loading_to_disappear(driver, timeout=20):
 
 @pytest.fixture
 def driver():
-    # 为每个测试实例创建唯一的用户数据目录[1](@ref)
+    # 为每个测试实例创建唯一的用户数据目录
     user_data_dir = tempfile.mkdtemp()
 
-    # 预先将driver变量初始化为None，防止UnboundLocalError[7,8](@ref)
     driver = None
 
     try:
-        # 尝试创建并启动浏览器驱动
         driver = choose_driver('chrome', user_data_dir)
-        yield driver  # 将driver实例提供给测试函数
+        yield driver  # 将driver实例传递给测试函数
 
     except Exception as e:
         # 可选：记录创建driver时发生的异常
         logger.error(f"创建WebDriver时发生错误: {e}")
-        # 由于driver创建失败，这里可以选择让 pytest 测试失败，或者重新抛出异常
+        # 由于driver创建失败，即 pytest 测试失败，或者重新抛出异常
         pytest.fail(f"WebDriver初始化失败: {e}")
     finally:
-        # 关键：只有在driver被成功创建后（即不为None时）才调用quit()方法[6](@ref)
         if driver is not None:
             driver.quit()
             logger.info("浏览器驱动已退出。")
         else:
             logger.warning("未成功创建浏览器驱动，无需执行退出操作。")
 
-        # 清理临时目录（可选，但建议）
+        # 清理临时目录
         import shutil
         shutil.rmtree(user_data_dir, ignore_errors=True)
         logger.info(f"临时用户数据目录已清理: {user_data_dir}")
 
 
-# 你的测试函数保持不变
 def test_page_load_strategy_normal(driver):
     logger.info("正在访问页面...")
     driver.get('https://cloudstudio.net/home')
