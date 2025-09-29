@@ -22,7 +22,8 @@ from lib.page_operations import (
     find_element_with_multiple_selectors,
     safe_click_element,
     wait_for_page_ready,
-    check_element_visibility
+    check_element_visibility,
+    handle_github_login_in_iframes
 )
 from lib.fixtures import driver
 
@@ -68,8 +69,13 @@ def test_page_load_strategy_normal(driver):
         click_success = safe_click_element(driver, login_button)
         assert click_success, "登录按钮点击失败"
 
-        # 后续添加更多的验证逻辑
-        logger.info("验证点击后的页面状态...")
+        # 新增：等待iframe出现并处理GitHub登录按钮
+        github_clicked = handle_github_login_in_iframes(driver)
+
+        if not github_clicked:
+            logger.info("未找到GitHub登录按钮，结束流程")
+        else:
+            logger.info("成功点击GitHub登录按钮")
 
         logger.info("页面加载测试完成")
 

@@ -28,6 +28,10 @@ class TestConfig:
         "[data-testid='loading']"
     ]
 
+    GITHUB_SELECTORS = [
+        "//div[contains(@class, 'login-mode-github')]"
+    ]
+
 
 class BrowserConfig:
     """浏览器配置常量"""
@@ -36,7 +40,7 @@ class BrowserConfig:
     
     # Chrome 特定配置
     CHROME_ARGS = [
-        '--headless=new',
+        # '--headless=new',
         '--no-sandbox',
         '--disable-dev-shm-usage',
         '--disable-gpu',

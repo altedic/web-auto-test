@@ -9,6 +9,9 @@ import pytest
 
 from .browser_driver import choose_driver
 from .config import BrowserConfig
+from config.logging import get_logger
+
+logger = get_logger('fixtures')
 
 
 @pytest.fixture(scope="function")
@@ -17,8 +20,6 @@ def driver():
     创建WebDriver实例的pytest fixture
     :yield: WebDriver实例
     """
-    from config.logging import get_logger
-    logger = get_logger('fixtures')
 
     # 为每个测试实例创建唯一的用户数据目录
     user_data_dir = tempfile.mkdtemp(prefix="selenium_test_")
@@ -57,8 +58,6 @@ def firefox_driver():
     创建Firefox WebDriver实例的pytest fixture
     :yield: Firefox WebDriver实例
     """
-    from config.logging import get_logger
-    logger = get_logger('fixtures')
 
     user_data_dir = tempfile.mkdtemp(prefix="selenium_firefox_test_")
     driver_instance = None

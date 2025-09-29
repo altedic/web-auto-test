@@ -8,6 +8,9 @@ from selenium import webdriver
 from selenium.common.exceptions import WebDriverException
 
 from .config import TestConfig, BrowserConfig
+from config.logging import get_logger
+
+logger = get_logger('browser_driver')
 
 
 def get_default_chrome_options() -> webdriver.ChromeOptions:
@@ -55,8 +58,6 @@ def choose_driver(browser_name: str, user_data_dir: Optional[str] = None) -> web
     :raises: Exception 其他未知错误
     """
     global driver
-    from config.logging import get_logger
-    logger = get_logger('browser_driver')
 
     try:
         browser_name = browser_name.lower()

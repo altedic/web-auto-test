@@ -12,6 +12,9 @@ from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.remote.webelement import WebElement
 
 from .config import TestConfig
+from config.logging import get_logger
+
+logger = get_logger('page_operations')
 
 
 def wait_for_loading_to_disappear(driver: webdriver.Remote, timeout: int = TestConfig.DEFAULT_TIMEOUT) -> bool:
@@ -21,8 +24,6 @@ def wait_for_loading_to_disappear(driver: webdriver.Remote, timeout: int = TestC
     :param timeout: 超时时间(秒)
     :return: 是否成功等待遮罩层消失
     """
-    from config.logging import get_logger
-    logger = get_logger('page_operations')
 
     for selector in TestConfig.LOADING_SELECTORS:
         try:
@@ -50,8 +51,6 @@ def find_element_with_multiple_selectors(
     :param timeout: 超时时间(秒)
     :return: 找到的元素，如果都没找到则返回None
     """
-    from config.logging import get_logger
-    logger = get_logger('page_operations')
 
     for selector in selectors:
         try:
@@ -81,8 +80,6 @@ def safe_click_element(driver: webdriver.Remote, element: WebElement, timeout: i
     :param timeout: 超时时间(秒)
     :return: 是否成功点击元素
     """
-    from config.logging import get_logger
-    logger = get_logger('page_operations')
 
     try:
         WebDriverWait(driver, timeout).until(EC.element_to_be_clickable(element))
@@ -106,8 +103,6 @@ def wait_for_page_ready(driver: webdriver.Remote, timeout: int = TestConfig.DEFA
     :param timeout: 超时时间(秒)
     :return: 页面是否就绪
     """
-    from config.logging import get_logger
-    logger = get_logger('page_operations')
 
     try:
         WebDriverWait(driver, timeout).until(lambda d: d.title.strip() != "")
@@ -137,3 +132,61 @@ def check_element_visibility(driver: webdriver.Remote, selectors: list,
     if element:
         return element.is_displayed()
     return False
+
+
+def handle_github_login_in_iframes(driver: webdriver.Remote) -> bool:
+    """
+    处理iframe中的GitHub登录按钮查找和点击
+    :param driver: WebDriver实例
+    :return: bool 是否成功点击GitHub按钮
+    """
+
+    github_clicked = False
+
+    try:
+        logger.info("等待iframe加载...")
+        iframes = WebDriverWait(driver, TestConfig.DEFAULT_TIMEOUT).until(
+            lambda d: d.find_elements(By.TAG_NAME, "iframe")
+        )
+
+        if not iframes:
+            logger.info("未检测到任何iframe")
+            return False
+
+        logger.info(f"检测到 {len(iframes)} 个iframe，开始遍历查找GitHub登录按钮...")
+
+        for i, iframe in enumerate(iframes):
+            try:
+                logger.info(f"正在检查第 {i + 1} 个iframe...")
+
+                driver.switch_to.frame(iframe)
+
+                github_button = find_element_with_multiple_selectors(
+                    driver,
+                    TestConfig.GITHUB_SELECTORS,
+                    TestConfig.CLICK_TIMEOUT
+                )
+
+                if github_button is not None:
+                    logger.info("在iframe中找到GitHub登录按钮，准备点击...")
+
+                    click_success = safe_click_element(driver, github_button)
+                    if click_success:
+                        github_clicked = True
+                        logger.info("成功点击GitHub登录按钮")
+                        break
+                    else:
+                        logger.warning("GitHub按钮点击失败")
+
+                driver.switch_to.default_content()
+
+            except Exception as iframe_error:
+                logger.warning(f"处理第 {i + 1} 个iframe时发生错误: {iframe_error}")
+                driver.switch_to.default_content()
+                continue
+
+    except Exception as e:
+        logger.error(f"处理iframe过程中发生错误: {e}")
+        driver.switch_to.default_content()
+
+    return github_clicked
