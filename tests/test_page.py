@@ -37,7 +37,6 @@ def test_page_load_strategy_normal(driver):
     :param driver: WebDriver实例 (来自fixture)
     """
     logger.info("开始执行页面加载测试...")
-    load_dotenv()
 
     try:
         logger.info(f"正在访问页面: {TestConfig.TEST_URL}")
@@ -100,6 +99,8 @@ def test_page_load_strategy_normal(driver):
 
             username_field = wait.until(EC.element_to_be_clickable((By.ID, "login_field")))
             password_field = wait.until(EC.element_to_be_clickable((By.ID, "password")))
+
+            load_dotenv()
 
             username_field.send_keys(os.getenv('GITHUB_USERNAME'))
             password_field.send_keys(os.getenv('GITHUB_PASSWORD'))
