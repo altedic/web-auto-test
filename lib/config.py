@@ -8,9 +8,9 @@ class TestConfig:
     """测试配置常量"""
     DEFAULT_TIMEOUT = 5
     CLICK_TIMEOUT = 10
-    PAGE_LOAD_TIMEOUT = 30
+    PAGE_LOAD_TIMEOUT = 20
     WINDOW_SIZE = "1920,1080"
-    TEST_URL = "https://cloudstudio.net/home"
+    TEST_URL = "https://cloudstudio.net"
     
     # 选择器配置
     LOGIN_SELECTORS = [
