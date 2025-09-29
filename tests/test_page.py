@@ -2,12 +2,10 @@
 页面测试模块
 包含页面加载和交互的测试用例
 """
-import os
 import sys
 from pathlib import Path
 
 import pytest
-from dotenv import load_dotenv
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support.wait import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
@@ -24,7 +22,10 @@ from lib.page_operations import (
     safe_click_element,
     wait_for_page_ready,
     check_element_visibility,
-    handle_github_login_in_iframes
+    handle_github_login_in_iframes,
+    verify_page_title,
+    switch_to_new_window_and_verify,
+    fill_github_login_form
 )
 from lib.fixtures import driver
 
@@ -45,10 +46,7 @@ def test_page_load_strategy_normal(driver):
         page_ready = wait_for_page_ready(driver, TestConfig.DEFAULT_TIMEOUT)
         assert page_ready, "页面加载超时"
 
-        title = driver.title.strip()
-        logger.info(f"页面标题: '{title}'")
-        assert title != "", "页面标题不应为空"
-        assert len(title) > 0, "页面标题长度应大于0"
+        verify_page_title(driver)
 
         logger.info("等待页面加载完成...")
         wait_for_loading_to_disappear(driver)
@@ -79,35 +77,9 @@ def test_page_load_strategy_normal(driver):
         if not github_clicked:
             logger.info("未找到GitHub登录按钮，结束流程")
         else:
-            all_handles = driver.window_handles
-            logger.info(f"当前打开的窗口数: {len(all_handles)}")
+            switch_to_new_window_and_verify(driver, 'Sign in to GitHub')
 
-            # 切换到最新打开的窗口（通常是最后一个句柄）
-            driver.switch_to.window(driver.window_handles[-1])
-            logger.info("已切换到新窗口")
-
-            page_ready = wait_for_page_ready(driver, TestConfig.DEFAULT_TIMEOUT)
-            assert page_ready, "GitHub登录页面加载超时"
-
-            wait = WebDriverWait(driver, 10)
-            wait.until(
-                lambda d: d.title.strip() != "", "页面标题加载超时，标题始终为空"
-            )
-
-            logger.info(f"新窗口标题: '{driver.title}'")
-            assert 'Sign in to GitHub' in driver.title, "新窗口应为GitHub登录页面"
-
-            username_field = wait.until(EC.element_to_be_clickable((By.ID, "login_field")))
-            password_field = wait.until(EC.element_to_be_clickable((By.ID, "password")))
-
-            load_dotenv()
-
-            username_field.send_keys(os.getenv('GITHUB_USERNAME'))
-            password_field.send_keys(os.getenv('GITHUB_PASSWORD'))
-
-            # 点击登录按钮
-            login_button = driver.find_element(By.NAME, 'commit')
-            login_button.click()
+            fill_github_login_form(driver)
 
             # 操作完成后可以切换回原始窗口
             driver.switch_to.window(original_window)

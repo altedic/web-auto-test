@@ -4,12 +4,14 @@
 """
 
 from typing import Optional
+import os
 from selenium import webdriver
 from selenium.common.exceptions import TimeoutException, ElementNotInteractableException
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support.wait import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.remote.webelement import WebElement
+from dotenv import load_dotenv
 
 from .config import TestConfig
 from config.logging import get_logger
@@ -190,3 +192,77 @@ def handle_github_login_in_iframes(driver: webdriver.Remote) -> bool:
         driver.switch_to.default_content()
 
     return github_clicked
+
+
+def verify_page_title(driver: webdriver.Remote) -> bool:
+    """
+    验证页面标题是否非空且长度大于0
+    :param driver: WebDriver实例
+    :return: 标题是否有效
+    """
+    title = driver.title.strip()
+    logger.info(f"页面标题: '{title}'")
+    assert title != "", "页面标题不应为空"
+    assert len(title) > 0, "页面标题长度应大于0"
+    return True
+
+
+def switch_to_new_window_and_verify(driver: webdriver.Remote, expected_title: str,
+                                    timeout: int = TestConfig.DEFAULT_TIMEOUT) -> bool:
+    """
+    切换到新窗口并验证标题是否为预期值
+    :param driver: WebDriver实例
+    :param expected_title: 预期标题
+    :param timeout: 超时时间(秒)
+    :return: 是否成功切换并验证标题
+    """
+    try:
+        all_handles = driver.window_handles
+        logger.info(f"当前打开的窗口数: {len(all_handles)}")
+
+        # 切换到最新打开的窗口（通常是最后一个句柄）
+        driver.switch_to.window(driver.window_handles[-1])
+        logger.info("已切换到新窗口")
+
+        page_ready = wait_for_page_ready(driver, timeout)
+        assert page_ready, "新窗口页面加载超时"
+
+        wait = WebDriverWait(driver, 10)
+        wait.until(
+            lambda d: d.title.strip() != "", "页面标题加载超时，标题始终为空"
+        )
+
+        logger.info(f"新窗口标题: '{driver.title}'")
+        assert expected_title in driver.title, f"新窗口标题应为 '{expected_title}'"
+        return True
+
+    except Exception as e:
+        logger.error(f"切换窗口并验证标题时发生错误: {e}")
+        return False
+
+
+def fill_github_login_form(driver: webdriver.Remote) -> bool:
+    """
+    填写GitHub登录表单并提交
+    :param driver: WebDriver实例
+    :return: 是否成功填写并提交表单
+    """
+    try:
+        wait = WebDriverWait(driver, 10)
+        username_field = wait.until(EC.element_to_be_clickable((By.ID, "login_field")))
+        password_field = wait.until(EC.element_to_be_clickable((By.ID, "password")))
+
+        load_dotenv()
+
+        username_field.send_keys(os.getenv('GITHUB_USERNAME'))
+        password_field.send_keys(os.getenv('GITHUB_PASSWORD'))
+
+        # 点击登录按钮
+        login_button = driver.find_element(By.NAME, 'commit')
+        login_button.click()
+        logger.info("GitHub登录表单填写并提交成功")
+        return True
+
+    except Exception as e:
+        logger.error(f"填写GitHub登录表单时发生错误: {e}")
+        return False
