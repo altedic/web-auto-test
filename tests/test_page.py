@@ -2,11 +2,12 @@
 页面测试模块
 包含页面加载和交互的测试用例
 """
-
+import os
 import sys
 from pathlib import Path
 
 import pytest
+from dotenv import load_dotenv
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support.wait import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
@@ -69,13 +70,48 @@ def test_page_load_strategy_normal(driver):
         click_success = safe_click_element(driver, login_button)
         assert click_success, "登录按钮点击失败"
 
+        original_window = driver.current_window_handle
+        logger.info("保存原始窗口句柄")
+
         # 新增：等待iframe出现并处理GitHub登录按钮
         github_clicked = handle_github_login_in_iframes(driver)
 
         if not github_clicked:
             logger.info("未找到GitHub登录按钮，结束流程")
         else:
-            logger.info("成功点击GitHub登录按钮")
+            all_handles = driver.window_handles
+            logger.info(f"当前打开的窗口数: {len(all_handles)}")
+
+            # 切换到最新打开的窗口（通常是最后一个句柄）
+            driver.switch_to.window(driver.window_handles[-1])
+            logger.info("已切换到新窗口")
+
+            wait = WebDriverWait(driver, 10)
+            wait.until(
+                lambda d: d.title.strip() != "", "页面标题加载超时，标题始终为空"
+            )
+
+            logger.info(f"新窗口标题: '{driver.title}'")
+            assert 'Sign in to GitHub' in driver.title, "新窗口应为GitHub登录页面"
+
+            page_ready = wait_for_page_ready(driver, TestConfig.DEFAULT_TIMEOUT)
+            assert page_ready, "页面加载超时"
+
+            username_field = wait.until(EC.element_to_be_clickable((By.ID, "login_field")))
+            password_field = wait.until(EC.element_to_be_clickable((By.ID, "password")))
+
+            load_dotenv()
+
+            username_field.send_keys(os.getenv('GITHUB_USERNAME'))
+            password_field.send_keys(os.getenv('GITHUB_PASSWORD'))
+
+            # 点击登录按钮
+            login_button = driver.find_element(By.NAME, 'commit')
+            login_button.click()
+
+            # 操作完成后可以切换回原始窗口
+            driver.switch_to.window(original_window)
+            logger.info("已切换回原始窗口")
 
         logger.info("页面加载测试完成")
 

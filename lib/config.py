@@ -6,7 +6,7 @@
 
 class TestConfig:
     """测试配置常量"""
-    DEFAULT_TIMEOUT = 20
+    DEFAULT_TIMEOUT = 5
     CLICK_TIMEOUT = 10
     PAGE_LOAD_TIMEOUT = 30
     WINDOW_SIZE = "1920,1080"
@@ -40,7 +40,7 @@ class BrowserConfig:
     
     # Chrome 特定配置
     CHROME_ARGS = [
-        # '--headless=new',
+        '--headless=new',
         '--no-sandbox',
         '--disable-dev-shm-usage',
         '--disable-gpu',

@@ -4,3 +4,4 @@
 logs/
 reports/
 *__pycache__*
+.env
