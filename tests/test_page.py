@@ -86,6 +86,9 @@ def test_page_load_strategy_normal(driver):
             driver.switch_to.window(driver.window_handles[-1])
             logger.info("已切换到新窗口")
 
+            page_ready = wait_for_page_ready(driver, TestConfig.DEFAULT_TIMEOUT)
+            assert page_ready, "GitHub登录页面加载超时"
+
             wait = WebDriverWait(driver, 10)
             wait.until(
                 lambda d: d.title.strip() != "", "页面标题加载超时，标题始终为空"
@@ -93,9 +96,6 @@ def test_page_load_strategy_normal(driver):
 
             logger.info(f"新窗口标题: '{driver.title}'")
             assert 'Sign in to GitHub' in driver.title, "新窗口应为GitHub登录页面"
-
-            page_ready = wait_for_page_ready(driver, TestConfig.DEFAULT_TIMEOUT)
-            assert page_ready, "页面加载超时"
 
             username_field = wait.until(EC.element_to_be_clickable((By.ID, "login_field")))
             password_field = wait.until(EC.element_to_be_clickable((By.ID, "password")))
