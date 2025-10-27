@@ -5,7 +5,7 @@ pytest配置文件
 
 from config.logging import setup_logging, cleanup_old_logs, get_logger
 
-logger = get_logger(__name__)
+logger = get_logger('pytest_session')
 
 
 def pytest_configure(config):

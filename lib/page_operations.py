@@ -16,7 +16,7 @@ from dotenv import load_dotenv
 from .config import TestConfig
 from config.logging import get_logger
 
-logger = get_logger(__name__)
+logger = get_logger('page_operations')
 
 
 class PageOperations:
