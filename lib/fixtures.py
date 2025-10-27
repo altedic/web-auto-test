@@ -11,7 +11,7 @@ from .browser_driver import choose_driver
 from .config import BrowserConfig
 from config.logging import get_logger
 
-logger = get_logger('fixtures')
+logger = get_logger(__name__)
 
 
 @pytest.fixture(scope="function")

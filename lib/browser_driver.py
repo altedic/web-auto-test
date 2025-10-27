@@ -10,7 +10,7 @@ from selenium.common.exceptions import WebDriverException
 from .config import TestConfig, BrowserConfig
 from config.logging import get_logger
 
-logger = get_logger('browser_driver')
+logger = get_logger(__name__)
 
 
 def get_default_chrome_options() -> webdriver.ChromeOptions:
